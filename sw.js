@@ -1,5 +1,6 @@
 // Cambiar la versión al publicar cambios hace que el celular descarte la caché vieja.
-const CACHE = 'mis-cuentas-v3';
+const PREFIJO = 'mis-cuentas-';
+const CACHE = `${PREFIJO}v4`;
 
 const ARCHIVOS = [
   './',
@@ -19,11 +20,12 @@ self.addEventListener('install', (e) => {
   self.skipWaiting();
 });
 
+// Las cachés se comparten entre todas las apps del mismo dominio: solo se borran las propias.
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches
       .keys()
-      .then((claves) => Promise.all(claves.filter((c) => c !== CACHE).map((c) => caches.delete(c))))
+      .then((claves) => Promise.all(claves.filter((c) => c.startsWith(PREFIJO) && c !== CACHE).map((c) => caches.delete(c))))
       .then(() => self.clients.claim()),
   );
 });
